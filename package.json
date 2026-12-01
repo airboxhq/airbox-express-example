@@ -1,0 +1,12 @@
+{
+  "name": "airbox-express-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "@airboxhq/api": "^0.1.0"
+  }
+}
