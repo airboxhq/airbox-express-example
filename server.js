@@ -5,13 +5,10 @@ const client = new Airbox(process.env.AIRBOX_API_KEY);
 const app = express();
 
 app.post("/send-text", async (req, res) => {
-  const { data, error } = await client.messages.send({
+  const { data, error } = await client.messages.sendText({
     to: "+77011234567",
+    body: "Hello! Your order #1042 is ready, and you can pick it up today until 8 pm.",
     channel: "whatsapp",
-    type: "text",
-    text: {
-      body: "Hello! Your order #1042 is ready, and you can pick it up today until 8 pm.",
-    },
   }, { idempotencyKey: "order-1042" });
 
   if (error) {
