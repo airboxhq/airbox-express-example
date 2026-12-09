@@ -1,5 +1,6 @@
 import express from "express";
 import { Airbox } from "@airboxhq/api";
+import { Webhook } from "standardwebhooks";
 
 const client = new Airbox(process.env.AIRBOX_API_KEY);
 const app = express();
@@ -16,6 +17,23 @@ app.post("/send-text", async (req, res) => {
   }
 
   res.json(data);
+});
+
+app.post("/webhooks", express.raw({ type: "application/json" }), (req, res) => {
+  const webhook = new Webhook(process.env.WEBHOOK_SECRET);
+  let event;
+
+  try {
+    event = webhook.verify(req.body, req.headers);
+  } catch {
+    return res.sendStatus(400);
+  }
+
+  if (event.type === "message.received") {
+    console.log(event.data.from, event.data.text?.body);
+  }
+
+  res.sendStatus(200);
 });
 
 app.listen(3000);
