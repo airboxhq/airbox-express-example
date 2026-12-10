@@ -1,6 +1,5 @@
 import express from "express";
-import { Airbox } from "@airboxhq/api";
-import { Webhook } from "standardwebhooks";
+import { Airbox, verifyWebhook, WebhookVerificationError } from "@airboxhq/api";
 
 const client = new Airbox(process.env.AIRBOX_API_KEY);
 const app = express();
@@ -19,14 +18,13 @@ app.post("/send-text", async (req, res) => {
   res.json(data);
 });
 
-app.post("/webhooks", express.raw({ type: "application/json" }), (req, res) => {
-  const webhook = new Webhook(process.env.WEBHOOK_SECRET);
+app.post("/webhooks", express.raw({ type: "application/json" }), async (req, res) => {
   let event;
 
   try {
-    event = webhook.verify(req.body, req.headers);
-  } catch {
-    return res.sendStatus(400);
+    event = await verifyWebhook(req.body, req.headers);
+  } catch (error) {
+    return res.sendStatus(error instanceof WebhookVerificationError ? 400 : 500);
   }
 
   if (event.type === "message.received") {
